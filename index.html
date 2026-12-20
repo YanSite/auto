@@ -462,7 +462,7 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
 <script>
 // preload="auto" не гарантирует, что браузер скачает файл целиком.
 // Один локальный URL на ролик остаётся доступен и при возврате к сцене.
-window.firstFrame.withVideos = (hero, videos, warm, mobile = false) => {
+window.firstFrame.withVideos = (hero, videos, warm, { mobile = false, firstOnly = false } = {}) => {
   function compact() {
     const net = navigator.connection;
     if (mobile || net?.saveData || /2g|3g/.test(net?.effectiveType) || net?.downlink < 5)
@@ -544,25 +544,27 @@ window.firstFrame.withVideos = (hero, videos, warm, mobile = false) => {
     const small = compact();
     const progress = document.createElement("progress");
     progress.setAttribute("aria-label", "Загрузка видео");
-    progress.max = videos.length;
+    progress.max = firstOnly ? 1 : videos.length;
     progress.value = 0;
-    message.textContent = "Загружаем видео";
+    message.textContent = firstOnly ? "Загружаем первое видео" : "Загружаем видео";
     message.after(progress);
     actions.hidden = false;
     retry.hidden = true;
     skip.textContent = "Открыть сейчас";
-    const values = videos.map(() => 0);
-    return Promise.all(
-      videos.map((video, i) => {
-        const update = (fraction) => {
-          values[i] = fraction;
-          progress.value = values.reduce((a, b) => a + b, 0);
-        };
-        // При раннем входе сцена дождётся этого же запроса.
-        video.loaded = prepare(video, small, update);
-        return video.loaded.then(() => update(1));
-      }),
-    );
+    const values = Array(progress.max).fill(0);
+    const jobs = [];
+    for (const [i, video] of videos.entries()) {
+      const update = (fraction) => {
+        if (i >= values.length) return;
+        values[i] = fraction;
+        progress.value = values.reduce((a, b) => a + b, 0);
+      };
+      // У автосалона следующие проезды ждут своей очереди, даже при раннем входе.
+      const load = () => prepare(video, small, update);
+      video.loaded = firstOnly && i ? jobs[i - 1].then(load) : load();
+      jobs.push(video.loaded.then(() => update(1)));
+    }
+    return firstOnly ? jobs[0] : Promise.all(jobs);
   });
 };
 </script>
@@ -843,6 +845,7 @@ window.firstFrame.withVideos = (hero, videos, warm, mobile = false) => {
   }
 
   function settle(i){
+    if (!intro) loadImgs(scenes.slice(i, i + 3));
     scenes.forEach((s,k) => { if (k !== i) hide(s); });
     flash.style.opacity = 0; streak.style.opacity = 0; stage.style.removeProperty('--bar');
     const s = scenes[i]; show(s, 1); s.classList.remove('splitting'); if (!intro) s.classList.add('active'); cam(s, 1); s._rest = 1;
@@ -885,6 +888,7 @@ window.firstFrame.withVideos = (hero, videos, warm, mobile = false) => {
     if (busy && clipSkip && target > cur) { clipSkip(); return; }
     if (!busy && performance.now() < lockUntil) return;
     if (busy || target === cur) return;
+    loadImgs([scenes[target]]);
     if (!reduce.matches && !skipClip && target === cur + 1 && scenes[cur].dataset.clip) return playClip(cur, target);
     busy = true; if (raf) cancelAnimationFrame(raf);
     const from = cur, A = scenes[from];
@@ -1061,7 +1065,9 @@ window.firstFrame.withVideos = (hero, videos, warm, mobile = false) => {
   let opened = false;
   const begin = () => {
     if (!intro || opened) return; opened = true;
-    loadImgs(scenes.slice(3));
+    // Дальние фотографии не занимают канал у первых двух проездов.
+    loadImgs(scenes.slice(1, 3));
+    Promise.all([...clips.values()].map(v => v.loaded)).then(() => loadImgs(scenes.slice(3)));
     if (reduce.matches) { stage.classList.remove('pre'); intro = false; settle(0); return; }
     // Фото не успело к старту (медленная сеть): без шторок и «включения света» — кадр сразу,
     // сначала его размытая копия, фото проявляется поверх. Чёрного экрана нет.
@@ -1075,7 +1081,7 @@ window.firstFrame.withVideos = (hero, videos, warm, mobile = false) => {
     setTimeout(() => { intro = false; settle(0); }, 2100);
     setTimeout(() => stage.classList.remove('opening'), 4200);
   };
-  firstFrame.withVideos(first, [...clips.values()], () => loadImgs(scenes.slice(1, 3))).then(begin);
+  firstFrame.withVideos(first, [...clips.values()], () => loadImgs([scenes[1]]), { firstOnly: true }).then(begin);
 })();
 </script>
 <noscript><aside style="position:fixed;inset:auto 0 0;z-index:2147483647;max-height:90vh;overflow:auto;background:white;color:black;padding:18px;font:15px/1.5 system-ui">Демонстрационный сайт. Заказы и оплата недоступны.<br><strong>Владелец сайта — ООО «Интеллектуальные системы»</strong>
