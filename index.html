@@ -8,10 +8,10 @@
 <meta name="color-scheme" content="only dark">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
-<meta property="og:url" content="https://yansite.github.io/auto/">
+<meta property="og:url" content="https://auto.pokaz.site/">
 <meta property="og:title" content="Синий час — Концепт сайта автосалона">
 <meta property="og:description" content="Концепт сайта автосалона. Прогулка по салону в синий час: от мокрого двора до места водителя. Сделала команда «Есть что показать».">
-<meta property="og:image" content="https://yansite.github.io/auto/og.jpg">
+<meta property="og:image" content="https://auto.pokaz.site/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -56,10 +56,10 @@
   src: url(fonts/golos-latin.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+20A0-20C0, U+2000-206F, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-/* метка «Концепт»: на телефоне — в строке шапки справа (ниже начинаются блоки текста), город сдвинут влево */
+/* Город и метка делят правый край шапки. */
 concept-card{--cc-font:'Golos Text','Segoe UI',Roboto,Arial,sans-serif;--cc-top:calc(8px + env(safe-area-inset-top,0px));--cc-right:max(12px,env(safe-area-inset-right,0px))}
-@media (max-width:899px){.masthead .city{margin-right:76px}}
-@media (min-width:900px){concept-card{--cc-top:calc(72px + env(safe-area-inset-top,0px));--cc-right:max(66px,env(safe-area-inset-right,0px))}}
+.masthead .city{margin-right:114px}
+@media (min-width:900px){concept-card{--cc-top:calc(23px + env(safe-area-inset-top,0px));--cc-right:max(72px,env(safe-area-inset-right,0px))}.masthead .city{margin-right:128px}}
 /* Layout: one full-screen stage; one swipe = one shot. Camera transitions play between 14 film frames. Single deliberate dark look («Синий час»). */
 :root{
   --night-0:#040B18; --night-1:#0B1626; --line:#2C3D57;
@@ -165,6 +165,7 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
 @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
 .clip{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;z-index:2;opacity:0;pointer-events:none;transition:opacity .45s ease}
 .clip.on{opacity:1;transition:opacity .25s ease}
+#toast{width:max-content;text-align:center}
 #rain{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .9s}
 .streak{position:absolute;left:-10%;right:-10%;top:58%;height:3px;z-index:3;pointer-events:none;opacity:0;background:linear-gradient(90deg,transparent,rgba(160,200,255,.0) 10%,rgba(200,225,255,.9) 45%,#fff 50%,rgba(200,225,255,.9) 55%,rgba(160,200,255,0) 90%,transparent);filter:blur(1.2px);transform:scaleX(.2)}
 .sweep{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;background:linear-gradient(105deg,transparent 35%,rgba(255,240,215,.0) 40%,rgba(255,240,215,.75) 50%,rgba(255,240,215,0) 60%,transparent 65%);background-size:300% 100%;background-position:120% 0;opacity:0}
@@ -241,9 +242,334 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
 </style>
 </head>
 <body>
+<!-- boot:start -->
+<style>
+  #boot {
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 16px;
+    border: 0;
+    outline: none;
+    text-align: center;
+    overscroll-behavior: contain;
+    touch-action: pinch-zoom;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 14px/1.4 var(--face);
+    z-index: 2147483647;
+  }
+  #boot[open] {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 24px;
+  }
+  #boot::backdrop {
+    background: transparent;
+  }
+  #boot .signature {
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-size: clamp(42px, 8vmin, 76px);
+  }
+  #boot svg {
+    display: block;
+    width: min(34vw, 16vh, 138px);
+    height: auto;
+    overflow: visible;
+  }
+  #boot .note {
+    font: 400 14px/1.4 var(--face);
+    letter-spacing: 0.015em;
+  }
+  #boot .note span {
+    opacity: 0.82;
+  }
+  #boot button {
+    margin: 4px 6px 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    color: inherit;
+    font: inherit;
+    padding: 10px;
+  }
+  #boot button:focus-visible {
+    outline: 2px solid currentColor;
+  }
+  #boot [hidden] {
+    display: none;
+  }
+  #boot.preview {
+    background: transparent;
+    pointer-events: none;
+    z-index: 10;
+    align-content: end;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  #boot.preview .signature {
+    display: none;
+  }
+  #boot.preview .note {
+    background: var(--paper);
+    padding: 8px 18px;
+    border-radius: 20px;
+  }
+  #boot.preview button {
+    pointer-events: auto;
+  }
+  #boot.preview ~ #cover:not(.done) {
+    pointer-events: auto;
+  }
+  #boot.preview ~ :is(x-dc, #dc-root) {
+    interactivity: inert;
+  }
+  #boot:not([open]) {
+    display: none;
+  }
+  #boot{--paper:#040b18;--ink:#eef1f5;--face:var(--display);--track:#303a4c;--accent:#ffd39c}
+#boot progress{display:block;width:min(64vw,280px);height:3px;margin:16px auto 4px;appearance:none;border:0;background:var(--track);accent-color:var(--accent)}
+#boot progress::-webkit-progress-bar{background:var(--track)}
+#boot progress::-webkit-progress-value{background:var(--accent)}
+#boot progress::-moz-progress-bar{background:var(--accent)}
+#boot button{color:var(--accent);min-height:44px}
+#boot .signature{gap:26px;font-weight:300;letter-spacing:-.035em}
+#boot svg{width:min(72vw,46vh,400px)}
+#boot .lights{filter:drop-shadow(0 1px 5px #f2b66b);animation:headlights 2.4s ease-in-out infinite}
+@keyframes headlights{0%,100%{opacity:.35}48%,65%{opacity:1}}
+  @media (prefers-reduced-motion: reduce) {
+    #boot * {
+      animation: none !important;
+    }
+  }
+</style>
+<dialog id="boot" aria-labelledby="boot-title">
+  <div class="signature">
+    <svg aria-hidden="true" viewBox="0 0 320 92" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="#afc0d6" stroke-width="1.2" stroke-linecap="round">
+<path d="M22 78Q17 53 34 47L60 18Q71 9 160 9T260 18L286 47Q303 53 298 78"/>
+<path opacity=".5" d="M34 47Q160 32 286 47M75 81H245M47 48L19 38Q7 39 12 46L28 50M273 48L301 38Q313 39 308 46L292 50"/>
+</g><path class="lights" d="M30 56L42 64 108 69M290 56L278 64 212 69" stroke="#ffd39c" stroke-width="3" stroke-linejoin="round"/></svg>
+    <div id="boot-title">Синий час</div>
+  </div>
+  <div class="note">
+    <span role="status">Загрузка…</span>
+    <div hidden>
+      <button type="button">Обновить</button><button type="button" hidden>Продолжить</button>
+    </div>
+  </div>
+</dialog>
+<script>
+  window.firstFrame = (() => {
+    const screen = document.getElementById("boot");
+    const message = screen.querySelector("[role=status]");
+    const actions = message.nextElementSibling;
+    const [retry, skip] = actions.children;
+    if (screen.showModal) screen.showModal();
+    else screen.setAttribute("open", "");
+    screen.oncancel = (e) => e.preventDefault();
+    // Сцены слушают жесты даже на window. До первого кадра не даём им сменить главу.
+    const events = ["wheel", "touchstart", "touchmove", "touchend", "keydown"];
+    const guard = (e) => {
+      if (e.target.closest?.("concept-card")) return;
+      e.stopImmediatePropagation();
+      if (e.type === "wheel") e.preventDefault();
+    };
+    events.forEach((type) => addEventListener(type, guard, { capture: true, passive: false }));
+    retry.onclick = () => location.reload();
+    const slow = setTimeout(() => {
+      message.textContent = "Загрузка идёт дольше обычного";
+      actions.hidden = false;
+    }, 12000);
+    let closing = false;
+    function failed() {
+      if (closing) return;
+      clearTimeout(slow);
+      message.textContent = "Не удалось загрузить страницу целиком";
+      actions.hidden = false;
+    }
+    function ready() {
+      if (closing) return;
+      closing = true;
+      clearTimeout(slow);
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          const close = () => {
+            events.forEach((type) => removeEventListener(type, guard, true));
+            screen.close?.();
+            screen.remove();
+            document.querySelector("[data-keys], #scroller")?.focus({ preventScroll: true });
+          };
+          if (!screen.animate || matchMedia("(prefers-reduced-motion: reduce)").matches)
+            return close();
+          screen.animate([{ opacity: 1 }, { opacity: 0 }], 280).onfinish = close;
+        }),
+      );
+    }
+    async function decode(img) {
+      if (!img.complete)
+        await new Promise((resolve) => {
+          img.addEventListener("load", resolve, { once: true });
+          img.addEventListener("error", resolve, { once: true });
+        });
+      if (img.naturalWidth) await img.decode?.().catch(() => {});
+      else img.style.visibility = "hidden";
+    }
+    // Обложка доступна до запуска 3D. Снимаем модальность, оставляя защиту от перелистывания.
+    async function preview(img) {
+      await decode(img);
+      if (closing || !img.naturalWidth) return;
+      screen.classList.add("preview");
+      if (screen.close) {
+        screen.close();
+        screen.show();
+      }
+      img.closest("#cover").removeAttribute("aria-hidden");
+      if (actions.hidden) message.textContent = "Загружаем анимацию…";
+    }
+    // «Продолжить» запускает тот же сценарий, даже если сеть зависла во время decode().
+    async function image(img, prepare) {
+      if (closing) return;
+      skip.hidden = false;
+      const requested = new Promise((resolve) => {
+        skip.onclick = () => resolve(true);
+      });
+      const manual = await Promise.race([decode(img), requested]);
+      if (closing || (!img.isConnected && img.parentNode)) return;
+      if (!manual && !img.naturalWidth) {
+        failed();
+        await requested;
+      }
+      if (prepare) {
+        clearTimeout(slow);
+        await Promise.race([prepare({ message, actions, retry, skip }), requested]);
+      }
+      ready();
+    }
+    return { image, preview, ready, failed };
+  })();
+</script>
+<script>
+// preload="auto" не гарантирует, что браузер скачает файл целиком.
+// Один локальный URL на ролик остаётся доступен и при возврате к сцене.
+window.firstFrame.withVideos = (hero, videos, warm, mobile = false) => {
+  function compact() {
+    const net = navigator.connection;
+    if (mobile || net?.saveData || /2g|3g/.test(net?.effectiveType) || net?.downlink < 5)
+      return true;
+    const photo = performance.getEntriesByName(hero.currentSrc)[0];
+    const mbps = (photo?.transferSize * 8) / (photo?.responseEnd - photo?.responseStart) / 1000;
+    return mbps > 0 && mbps < 16;
+  }
+
+  function download(src, report) {
+    return new Promise((resolve, reject) => {
+      const req = new XMLHttpRequest();
+      req.open("GET", src);
+      req.responseType = "blob";
+      // Ограничиваем только простой. Пока идут байты, ждём даже на 2G.
+      let timer;
+      const arm = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => req.abort(), 20000);
+      };
+      req.onprogress = (e) => {
+        arm();
+        if (e.lengthComputable) report(e.loaded / e.total);
+      };
+      req.onloadend = () => {
+        clearTimeout(timer);
+        const blob = req.response;
+        if (req.status === 200 && blob?.size && !blob.type.startsWith("text/")) resolve(blob);
+        else reject(new Error("Не удалось загрузить " + src));
+      };
+      arm();
+      req.send();
+    });
+  }
+
+  function attach(video, file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file.slice(0, file.size, "video/mp4"));
+      const done = () => {
+        clearTimeout(timer);
+        video.removeEventListener("loadeddata", done);
+        video.removeEventListener("error", done);
+        if (!video.error) return resolve(video);
+        URL.revokeObjectURL(url);
+        video.removeAttribute("src");
+        video.load();
+        reject(new Error("Видео не читается"));
+      };
+      // Некоторые мобильные браузеры откладывают декодирование до жеста.
+      const timer = setTimeout(done, 2500);
+      video.addEventListener("loadeddata", done);
+      video.addEventListener("error", done);
+      video.preload = "auto";
+      video.src = url;
+      video.load();
+    });
+  }
+
+  async function prepare(video, small, report) {
+    const { clip, compact } = video.dataset;
+    for (const src of [small ? compact : clip, compact]) {
+      try {
+        const file = await download(src, report);
+        return await attach(video, file);
+      } catch {
+        report(0);
+      }
+    }
+    return null;
+  }
+
+  return window.firstFrame.image(hero, ({ message, actions, retry, skip }) => {
+    warm();
+    if (
+      matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !videos[0]?.canPlayType("video/mp4")
+    )
+      return;
+    const small = compact();
+    const progress = document.createElement("progress");
+    progress.setAttribute("aria-label", "Загрузка видео");
+    progress.max = videos.length;
+    progress.value = 0;
+    message.textContent = "Загружаем видео";
+    message.after(progress);
+    actions.hidden = false;
+    retry.hidden = true;
+    skip.textContent = "Открыть сейчас";
+    const values = videos.map(() => 0);
+    return Promise.all(
+      videos.map((video, i) => {
+        const update = (fraction) => {
+          values[i] = fraction;
+          progress.value = values.reduce((a, b) => a + b, 0);
+        };
+        // При раннем входе сцена дождётся этого же запроса.
+        video.loaded = prepare(video, small, update);
+        return video.loaded.then(() => update(1));
+      }),
+    );
+  });
+};
+</script>
+<!-- boot:end -->
 <div class="stage bars pre" id="stage">
 
-  <section class="scene scrim" data-fx="zoom" data-amp=".06" style="--pm:50% 50%;--pd:50% 50%;--to:50% 48%" aria-label="Первый экран" data-clip="v/c1.mp4">
+  <section class="scene scrim" data-fx="zoom" data-amp=".06" style="--pm:50% 50%;--pd:50% 50%;--to:50% 48%" aria-label="Первый экран" data-clip="v/c1.mp4" data-compact="v/c1-1080.mp4">
     <img class="ph" src="img/s01.jpg" srcset="img/s01-1080.jpg 1080w, img/s01.jpg 1536w" sizes="max(100vw, 55.8vh)" alt="Автосалон в синий час: светящийся стеклянный фасад, машины на мокром дворе" fetchpriority="high">
     <div class="glow" aria-hidden="true"></div><div class="mist" aria-hidden="true"></div>
     <div class="copy top hero">
@@ -252,7 +578,7 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
   </section>
 
 
-  <section class="scene scrim" data-fx="doors" data-amp=".05" style="--pm:50% 50%;--pd:50% 45%;--to:50% 45%" aria-label="Вход" data-clip="v/c2.mp4">
+  <section class="scene scrim" data-fx="doors" data-amp=".05" style="--pm:50% 50%;--pd:50% 45%;--to:50% 45%" aria-label="Вход" data-clip="v/c2.mp4" data-compact="v/c2-1080.mp4">
     <img class="ph" data-src="img/s03.jpg" alt="Стеклянные двери раздвигаются, тёплый свет выходит на крыльцо">
     <div class="copy bottom panel">
       <div class="eyebrow">Вход</div>
@@ -333,7 +659,7 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
     </div>
   </section>
 
-  <section class="scene scrim" data-fx="flash" data-amp=".08" style="--pm:60% 50%;--pd:50% 55%;--to:52% 62%" aria-label="Выезд" data-clip="v/c3.mp4">
+  <section class="scene scrim" data-fx="flash" data-amp=".08" style="--pm:60% 50%;--pd:50% 55%;--to:52% 62%" aria-label="Выезд" data-clip="v/c3.mp4" data-compact="v/c3-1080.mp4">
     <img class="ph" data-src="img/s08.jpg" fetchpriority="low" alt="Ворота поднялись, белый Vela Lumen GT выезжает навстречу с включёнными фарами">
     <div class="mist" aria-hidden="true"></div>
     <div class="copy top">
@@ -554,7 +880,7 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
     raf = requestAnimationFrame(loop);
   }
 
-  function go(target){
+  function go(target, skipClip = false){
     target = clamp(target, 0, N-1);
     if (busy && clipSkip && target > cur) { clipSkip(); return; }
     if (!busy && performance.now() < lockUntil) return;
@@ -583,56 +909,28 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
     };
     requestAnimationFrame(step);
   }
-  // real camera move: one preloaded <video> per clip; never block the page if a clip is not ready or stalls
-  let skipClip = false, clipSkip = null;
-  const clips = {};
-  // слабая сеть или режим экономии трафика — видео не грузим, остаются обычные переходы
-  const net = navigator.connection;
-  const lite = !!net && (net.saveData || /(^|-)2g$/.test(net.effectiveType || ''));
-  const clipList = [];
-  if (!lite) scenes.forEach(s => { const src = s.dataset.clip; if (!src) return;
-    const v = document.createElement('video'); v.className = 'clip'; v.muted = true; v.playsInline = true; v.setAttribute('playsinline',''); v.setAttribute('aria-hidden','true'); v.preload = 'none';
-    stage.insertBefore(v, flash); clips[src] = v; clipList.push([v, src]); });
-
-  // Загрузка по очереди, в порядке показа, чтобы шаги не делили канал:
-  // первый кадр (в разметке) → картинки кадров 2–3 → первый клип → остальные картинки → второй и третий клипы.
-  const within = (ms, fn) => new Promise(res => { const t = setTimeout(res, ms); fn(() => { clearTimeout(t); res(); }); });
-  const loadImgs = list => within(12000, done => {
-    const imgs = list.flatMap(s => [...s.querySelectorAll('img[data-src]')]);
-    let left = imgs.length; if (!left) return done();
-    imgs.forEach(im => { im.addEventListener('load', () => { im.decode?.().catch(() => {}); if (--left === 0) done(); }, { once: true });
-      im.addEventListener('error', () => { if (--left === 0) done(); }, { once: true });
-      im.src = im.dataset.src; im.removeAttribute('data-src'); });
-  });
-  // Скорость сети (Мбит/с): лучшая скорость скачивания среди последних крупных картинок и сегментов —
-  // файлы качаются параллельно и делят канал, поэтому средняя или медиана занижают скорость.
-  const speed = () => {
-    const rs = performance.getEntriesByType('resource').filter(e => /\.(jpg|m4s|mp4)(\?|$)/.test(e.name) && e.transferSize > 100000 && e.responseEnd > e.responseStart)
-      .slice(-8).map(e => e.transferSize * 8 / (e.responseEnd - e.responseStart) / 1000);
-    return rs.length ? Math.max(...rs) : 0;
-  };
-  // Качество важнее: всегда 2K, 1080p — только на явно медленной сети. Ниже 1080p не опускаемся:
-  // если клип не успел докачаться, будет обычная смена кадра.
-  const hlsLevel = () => { const mbps = speed(); return mbps && mbps < 5 ? '1080' : '2k'; };
-  const loadClip = ([v, src]) => within(15000, done => {
-    v.addEventListener('canplaythrough', done, { once: true });
-    v.addEventListener('error', done, { once: true });
-    // HLS (v/cN/<уровень>/index.m3u8) — где браузер играет его сам (iPhone, Android); остальные берут исходный MP4 в 2K.
-    // Уровень выбираем сами по скорости сети: встроенный выбор на 5-секундном клипе не успевает разогнаться.
-    const hls = v.canPlayType('application/vnd.apple.mpegurl') ? src.replace(/\.mp4$/, '/' + hlsLevel() + '/index.m3u8') : '';
-    v.preload = 'auto'; v.src = hls || src;
-    // Safari на iPhone при preload="auto" часто берёт только заголовок файла; короткий беззвучный запуск заставляет его буферизовать
-    const p = v.play(); if (p && p.then) p.then(() => { if (!v._playing) { v.pause(); try { v.currentTime = 0; } catch(e){} } }, () => {});
-  });
-  let loading = false;
-  async function loadAll(){
-    if (loading) return; loading = true;
-    await loadImgs(scenes.slice(1, 3));
-    if (clipList[0]) await loadClip(clipList[0]);
-    await loadImgs(scenes.slice(3));
-    for (const c of clipList.slice(1)) await loadClip(c);
+  let clipSkip = null;
+  const clips = new Map();
+  for (const scene of scenes.filter(s => s.dataset.clip)) {
+    const v = document.createElement('video');
+    v.className = 'clip';
+    v.muted = v.defaultMuted = v.playsInline = true;
+    v.setAttribute('aria-hidden', 'true');
+    v.dataset.clip = scene.dataset.clip;
+    v.dataset.compact = scene.dataset.compact;
+    stage.insertBefore(v, flash);
+    clips.set(scene, v);
   }
-  function prepClip(){}
+
+  function loadImgs(list){
+    for (const s of list) {
+      for (const im of s.querySelectorAll('img[data-src]')) {
+        im.src = im.dataset.src;
+        im.removeAttribute('data-src');
+        im.decode?.().catch(() => {});
+      }
+    }
+  }
   // Картинка кадра загружена и готова к показу (с запасом по времени, чтобы не держать переход вечно).
   function imgReady(s, ms){
     const im = s.querySelector('img.ph'); if (!im) return Promise.resolve();
@@ -640,20 +938,34 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
     const loaded = im.complete && im.naturalWidth ? Promise.resolve() : new Promise(r => { im.addEventListener('load', r, { once: true }); im.addEventListener('error', r, { once: true }); });
     return Promise.race([loaded.then(() => im.decode ? im.decode().catch(() => {}) : 0), new Promise(r => setTimeout(r, ms))]);
   }
-  function playClip(from, to){
-    const v = clips[scenes[from].dataset.clip];
-    // играем, только если клип скачан целиком: клипы в 2K (~10 Мбит/с), и на мобильной сети недокачанный хвост подвисает; иначе — обычный переход без рывков
-    const got = v && v.buffered.length ? v.buffered.end(v.buffered.length - 1) : 0;
-    if (!v || v.readyState < 4 || !v.duration || got < v.duration - .2) { skipClip = true; go(to); skipClip = false; return; }
-    busy = true; v._playing = true; if (raf) cancelAnimationFrame(raf);
+  async function playClip(from, to){
+    busy = true;
+    if (raf) cancelAnimationFrame(raf);
+    const next = imgReady(scenes[to], 4000);
+    let cancel;
+    const skip = new Promise(resolve => { cancel = () => resolve(null); });
+    clipSkip = cancel;
+    const waiting = setTimeout(() => {
+      toast.textContent = 'Загружаем видео. Листните ещё раз, чтобы пропустить.';
+      toast.style.opacity = 1;
+    }, 350);
+    const v = await Promise.race([clips.get(scenes[from]).loaded, skip]);
+    clearTimeout(waiting);
+    toast.style.opacity = 0;
+    toast.textContent = '';
+    clipSkip = null;
+    if (!v || v.error || reduce.matches) {
+      busy = false;
+      go(to, true);
+      return;
+    }
     const A = scenes[from]; A.classList.remove('active');
     // Бесшовный стык: картинка следующего кадра грузится, пока идёт проезд; видео держит последний кадр, пока она не готова, и только потом растворяется в неё.
-    const next = imgReady(scenes[to], 4000);
     let done = false, started = false, lastT = -1, lastMove = performance.now(), loop = 0;
     const cleanup = () => { clipSkip = null; v.onended = null; v.onerror = null; clearInterval(dog); cancelAnimationFrame(loop); };
     const finish = ok => {
-      if (done) return; done = true; v._playing = false; cleanup();
-      if (!ok) { v.pause(); v.classList.remove('on'); busy = false; skipClip = true; go(to); skipClip = false; return; }
+      if (done) return; done = true; cleanup();
+      if (!ok) { v.pause(); v.classList.remove('on'); busy = false; go(to, true); return; }
       v.pause();
       next.then(() => {
         settle(to);
@@ -665,7 +977,7 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
     // Видео появляется, только когда первый кадр действительно на экране — иначе на телефоне мелькает чёрная подложка.
     const reveal = () => { if (started || done) return; started = true; v.classList.add('on'); setTimeout(() => { if (!done) scenes.forEach((s,k) => { if (k !== from) hide(s); }); }, 300); };
     if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(() => requestAnimationFrame(reveal));
-    // Конец ловим покадрово и останавливаемся за полкадра-кадр до конца: у встроенного HLS после конца бывает пустой кадр.
+    // Конец ловим покадрово и останавливаемся за полкадра-кадр до конца: после конца бывает пустой кадр.
     const watch = () => {
       if (done) return;
       if (!v.requestVideoFrameCallback && !started && v.currentTime > 0.04) reveal();
@@ -749,31 +1061,28 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
   let opened = false;
   const begin = () => {
     if (!intro || opened) return; opened = true;
-    if (reduce.matches) { stage.classList.remove('pre'); intro = false; settle(0); loadAll(); return; }
+    loadImgs(scenes.slice(3));
+    if (reduce.matches) { stage.classList.remove('pre'); intro = false; settle(0); return; }
     // Фото не успело к старту (медленная сеть): без шторок и «включения света» — кадр сразу,
     // сначала его размытая копия, фото проявляется поверх. Чёрного экрана нет.
     if (!(first.complete && first.naturalWidth)) {
       stage.classList.remove('pre'); intro = false; settle(0);
-      first.addEventListener('load', loadAll, { once: true }); setTimeout(loadAll, 2500);
       return;
     }
     stage.classList.add('opening'); stage.classList.remove('pre');
     // заголовок выезжает, пока раскрываются шторки, — не ждёт «включения света»: это самый крупный текст первого экрана (по нему считается LCP)
     setTimeout(() => scenes[0].classList.add('active'), 200);
-    // остальные кадры и проезды — когда заголовок выехал целиком (LCP засчитывается по окончании выезда): до этого канал только у первого экрана
-    const lines = scenes[0].querySelectorAll('.ln .in'), lastLine = lines[lines.length - 1];
-    if (lastLine) lastLine.addEventListener('transitionend', loadAll, { once: true });
-    setTimeout(loadAll, 2500);
     setTimeout(() => { intro = false; settle(0); }, 2100);
     setTimeout(() => stage.classList.remove('opening'), 4200);
   };
-  // старт — как только фото загружено, но не позже 0,4 с: первые ~0,9 с кадр затемнён до 16%, и на медленной сети фото успевает
-  // проявиться до «включения света»; заголовок (по нему считается LCP) не ждёт фото. decode() не ждём: в части окружений
-  // он не завершается до первой отрисовки.
-  if (first.complete && first.naturalWidth) begin(); else { first.addEventListener('load', begin, { once: true }); first.addEventListener('error', begin, { once: true }); }
-  setTimeout(begin, 400);
+  firstFrame.withVideos(first, [...clips.values()], () => loadImgs(scenes.slice(1, 3))).then(begin);
 })();
 </script>
-<script src="concept-card.js?v=d0dbf4ab" defer data-category="дилерская компания" data-text="Это не сайт реального автосалона. Мы сделали его, чтобы показать, как проявить то, что у бизнеса уже есть. Марка Vela, модели, цены, условия и адрес придуманы. Сходство с реальными автомобилями случайно." data-tone="dark" data-position="tr" data-order="[data-book]" data-contact='[data-note*="чат"]' data-plain='[data-note]:not([data-note*="чат"])'></script>
+<noscript><aside style="position:fixed;inset:auto 0 0;z-index:2147483647;max-height:90vh;overflow:auto;background:white;color:black;padding:18px;font:15px/1.5 system-ui">Демонстрационный сайт. Заказы и оплата недоступны.<br><strong>Владелец сайта — ООО «Интеллектуальные системы»</strong>
+<p>601657, Владимирская область, Александровский муниципальный округ, тер. СНТ Коттеджный поселок Наумово, д. 109</p>
+<p>Для обращений и заявлений правообладателей<br><a href="mailto:delta.msk@list.ru">delta.msk@list.ru</a></p><nav><a href="./pokaz-privacy.html#policy" target="_blank" rel="noopener noreferrer">Политика конфиденциальности</a><br>
+<a href="./pokaz-privacy.html#cookies" target="_blank" rel="noopener noreferrer">Cookie</a><br>
+<a href="./pokaz-privacy.html#legal" target="_blank" rel="noopener noreferrer">Сведения об организации</a><br></nav></aside></noscript>
+<script src="concept-card.js?v=47b2d3ba" defer data-category="дилерская компания" data-text="Это не сайт реального автосалона. Мы сделали его, чтобы показать, как проявить то, что у бизнеса уже есть. Марка Vela, модели, цены, условия и адрес придуманы. Сходство с реальными автомобилями случайно." data-tone="dark" data-position="tr" data-order="[data-book]" data-contact='[data-note*="чат"]' data-plain='[data-note]:not([data-note*="чат"])'></script>
 </body>
 </html>
